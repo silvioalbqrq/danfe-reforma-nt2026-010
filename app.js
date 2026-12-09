@@ -1,4 +1,4 @@
-/* DANFE Reforma — NT 2026.010 v1.00 (DANFE) sobre o leiaute da NT 2025.002 v1.52
+/* DANFE Reforma — NT 2026.010 v1.10 (DANFE) sobre o leiaute da NT 2025.002 v1.52
    Grupos lidos pelos nomes canônicos do leiaute (nada de tag inventada):
    - item: <IBSCBS><CST><cClassTrib><gIBSCBS>, com gIBSUF/gIBSMun/gCBS e <IS>
    - totais: <total><ISTot><vIS> e <total><IBSCBSTot>, com gIBS/gIBSUF, gIBSMun, gCBS, gMono
@@ -98,9 +98,15 @@ function reformaItem(imp) {
   const cstIS = isEl ? str(isEl, 'CSTIS') : '';
   // NT 2025.002 UB03: o IS também tem classificação tributária própria (6 dígitos).
   const cClassTribIS = isEl ? str(isEl, 'cClassTribIS') : '';
-  const vBCIS = isEl ? num(isEl, 'vBCIS') : 0;
-  const pIS = isEl ? num(isEl, 'pIS') : 0;
+  const vBCIS = isEl ? numOuNull(isEl, 'vBCIS') : null;
+  const pIS = isEl ? numOuNull(isEl, 'pIS') : null;
   const vIS = isEl ? num(isEl, 'vIS') : 0;
+  // NT 2026.010 §4.5: IS Ad Rem (aliquota especifica por unidade) convive com o Ad Valorem;
+  // os campos sao planos no grupo IS (pISEspec/uTrib/qTrib) e a especifica nao leva '%'.
+  const adRemEl = isEl ? filhoDe(isEl, 'adRemIS') : null;
+  const pISEspec = isEl ? (numOuNull(isEl, 'pISEspec') ?? (adRemEl ? numOuNull(adRemEl, 'pISEspec') : null)) : null;
+  const qTribIS = isEl ? (numOuNull(isEl, 'qTrib') ?? (adRemEl ? numOuNull(adRemEl, 'qTrib') : null)) : null;
+  const uTribIS = isEl ? (str(isEl, 'uTrib') || (adRemEl ? str(adRemEl, 'uTrib') : '')) : '';
   // NT 2026.005: composição do IBS/CBS do Simples Nacional (grupo UB115a). O leiaute
   // o posiciona no grupo UB (IBSCBS); versões do schema também o aceitam dentro de
   // gIBSCBS, então a leitura cobre as duas posições, sempre por filho direto.
@@ -110,12 +116,34 @@ function reformaItem(imp) {
     pIBSSN: num(gIBSSN, 'pIBSSN'), vIBSSN: num(gIBSSN, 'vIBSSN'),
     pCBSSN: num(gCBSSN, 'pCBSSN'), vCBSSN: num(gCBSSN, 'vCBSSN')
   } : null;
+  // NT 2026.010 §4.4: monofasico do item (gIBSCBSMono). Os subgrupos variam por versao
+  // do leiaute (ad rem/ad valorem; padrao/retido/diferenca); a leitura e por nome de campo
+  // dentro do grupo, e so o que esta declarado entra no DANFE.
+  const monoEl = ibsCBS ? filhoDe(ibsCBS, 'gIBSCBSMono') : null;
+  const monoNum = tag => {
+    if (!monoEl) return null;
+    const e = monoEl.getElementsByTagName(tag)[0];
+    if (!e) return null;
+    const v = parseFloat(String(e.textContent || '').replace(',', '.'));
+    return isNaN(v) ? null : v;
+  };
+  const mono = monoEl ? {
+    vIBSMono: monoNum('vIBSMono'), vCBSMono: monoNum('vCBSMono'),
+    vIBSMonoReten: monoNum('vIBSMonoReten'), vCBSMonoReten: monoNum('vCBSMonoReten'),
+    vIBSDiferenca: monoNum('vIBSDiferenca'), vCBSDiferenca: monoNum('vCBSDiferenca'),
+    vIBSMonoUF: monoNum('vIBSMonoUF'), vIBSMonoMun: monoNum('vIBSMonoMun'),
+    pAliqMonoUF: monoNum('pAliqMonoUF'), pAliqMonoMun: monoNum('pAliqMonoMun'),
+    pAliqMonoCBS: monoNum('pAliqMonoCBS'), pAliqMonoReten: monoNum('pAliqMonoReten'),
+    adRemIBS: monoNum('adRemIBS'), adRemCBS: monoNum('adRemCBS'),
+    adRemIBSReten: monoNum('adRemIBSReten'), adRemCBSReten: monoNum('adRemCBSReten'),
+    vTotIBSMonoItem: monoNum('vTotIBSMonoItem'), vTotCBSMonoItem: monoNum('vTotCBSMonoItem')
+  } : null;
   const temIbsCbs = !!ibsCBS;
   const temIS = !!isEl;
   return {
     temIbsCbs, temIS, cClassTrib, cst, vBC, pIBSUF, pIBSMun, pCBS, efetiva,
-    vIBSUF, vIBSMun, vCBS, vIBSTot: vIBSUF + vIBSMun, cstIS, cClassTribIS, vBCIS, pIS, vIS,
-    gTribSN, temGTribSN: !!snEl,
+    vIBSUF, vIBSMun, vCBS, vIBSTot: vIBSUF + vIBSMun, cstIS, cClassTribIS, vBCIS, pIS, vIS, pISEspec, qTribIS, uTribIS,
+    gTribSN, temGTribSN: !!snEl, mono,
     // NT 2026.007: o ICMS do item precisa ser detectado para a vedação N01-10.
     temICMS: !!filhoDe(imp, 'ICMS'), temICMSUFDest: !!filhoDe(imp, 'ICMSUFDest'),
     has: temIbsCbs || temIS
@@ -544,7 +572,9 @@ function parseNFe(xml, name) {
     dest: { nome: tx(dest, 'xNome') || '—', doc: tx(dest, 'CNPJ') || tx(dest, 'CPF'), IE: tx(dest, 'IE'), ender: doo },
     fat: fat ? { vLiq: num(fat, 'vLiq') } : null, dups,
     tot: total ? { vBC: num(total, 'vBC'), vICMS: num(total, 'vICMS'), vBCST: num(total, 'vBCST'), vST: num(total, 'vST'), vProd: num(total, 'vProd'), vFrete: num(total, 'vFrete'), vSeg: num(total, 'vSeg'), vDesc: num(total, 'vDesc'), vII: num(total, 'vII'), vIPI: num(total, 'vIPI'), vPIS: num(total, 'vPIS'), vCOFINS: num(total, 'vCOFINS'), vOutro: num(total, 'vOutro'), vNF: num(total, 'vNF'), vTotTrib: num(total, 'vTotTrib'),
-      // NT 2026.010 §4.4: campos condicionais do ICMSTot. null = o XML não traz, e a
+      // NT 2026.010 v1.10 §4.11: valor total comercial da nota (W60), quando informado.
+      vNFTot: numOuNull(total, 'vNFTot'),
+      // NT 2026.010 §4.6: campos condicionais do ICMSTot. null = o XML não traz, e a
       // célula não é impressa — zero inventado num total é pior que célula vazia.
       vFCP: numOuNull(total, 'vFCP'), vFCPST: numOuNull(total, 'vFCPST'),
       vICMSUFDest: numOuNull(total, 'vICMSUFDest'), vFCPUFDest: numOuNull(total, 'vFCPUFDest'),
@@ -682,6 +712,31 @@ function renderDANFE(d) {
     const valoresLiq = (it.vUnComLiq !== null || it.vProdLiq !== null)
       ? `<div class="cclass">${it.vUnComLiq !== null ? `V. unit. líquido <b>${num4(it.vUnComLiq)}</b>` : ''}${it.vUnComLiq !== null && it.vProdLiq !== null ? ' · ' : ''}${it.vProdLiq !== null ? `V. líquido <b>${num2(it.vProdLiq)}</b>` : ''}</div>`
       : '';
+    // NT 2026.010 §4.4: parcela monofasica do item nos quadros de aliquotas/valores;
+    // ad rem sai como valor por unidade (sem '%'), ad valorem como percentual.
+    const m = it.mono;
+    const monoAliq = m ? [
+      m.pAliqMonoUF !== null ? par('IBS Mono UF', num2(m.pAliqMonoUF) + '%') : '',
+      m.pAliqMonoMun !== null ? par('IBS Mono Mun', num2(m.pAliqMonoMun) + '%') : '',
+      m.pAliqMonoCBS !== null ? par('CBS Mono', num2(m.pAliqMonoCBS) + '%') : '',
+      m.pAliqMonoReten !== null ? par('Mono retenção', num2(m.pAliqMonoReten) + '%') : '',
+      m.adRemIBS !== null ? par('IBS Mono Ad Rem', num2(m.adRemIBS) + ' /un') : '',
+      m.adRemCBS !== null ? par('CBS Mono Ad Rem', num2(m.adRemCBS) + ' /un') : '',
+      m.adRemIBSReten !== null ? par('IBS Mono Ret Ad Rem', num2(m.adRemIBSReten) + ' /un') : '',
+      m.adRemCBSReten !== null ? par('CBS Mono Ret Ad Rem', num2(m.adRemCBSReten) + ' /un') : ''
+    ].join('') : '';
+    const monoVal = m ? [
+      m.vIBSMonoUF !== null ? par('IBS Mono UF', num2(m.vIBSMonoUF)) : '',
+      m.vIBSMonoMun !== null ? par('IBS Mono Mun', num2(m.vIBSMonoMun)) : '',
+      m.vIBSMono !== null ? par('IBS Mono', num2(m.vIBSMono)) : '',
+      m.vCBSMono !== null ? par('CBS Mono', num2(m.vCBSMono)) : '',
+      m.vIBSMonoReten !== null ? par('IBS Mono Ret', num2(m.vIBSMonoReten)) : '',
+      m.vCBSMonoReten !== null ? par('CBS Mono Ret', num2(m.vCBSMonoReten)) : '',
+      m.vIBSDiferenca !== null ? par('IBS Mono Dif', num2(m.vIBSDiferenca)) : '',
+      m.vCBSDiferenca !== null ? par('CBS Mono Dif', num2(m.vCBSDiferenca)) : '',
+      m.vTotIBSMonoItem !== null ? par('Total IBS Mono item', num2(m.vTotIBSMonoItem)) : '',
+      m.vTotCBSMonoItem !== null ? par('Total CBS Mono item', num2(m.vTotCBSMonoItem)) : ''
+    ].join('') : '';
     return `<tr class="item">
       <td>${esc(String(it.cProd || '—').slice(0, 18))}</td>
       <td><b>${esc(it.xProd)}</b>${it.infAdProd ? `<div class="infadprod">${esc(it.infAdProd)}</div>` : ''}${idReforma ? `<div class="cclass">${idReforma}</div>` : ''}${valoresLiq}</td>
@@ -689,9 +744,9 @@ function renderDANFE(d) {
       ${cel(esc(fmtQtd(it.qCom)))}${cel(num4(it.vUnCom))}${cel(num2(it.vProd))}
     </tr>
     <tr class="trib">
-      <td colspan="3"><div class="trib-h">Bases de cálculo</div>${par('BC ICMS', num2(it.BC))}${it.BCST ? par('BC ICMS ST', num2(it.BCST)) : ''}${it.temIbsCbs ? par('BC IBS/CBS', num2(it.vBC)) : ''}${it.temIS ? par('BC IS', num2(it.vBCIS)) : ''}${!it.temIbsCbs && !it.temIS ? '<span class="sem-rtc">Sem grupos da Reforma neste item.</span>' : ''}</td>
-      <td colspan="3"><div class="trib-h">Alíquotas</div>${par('ICMS', it.aliqICMS ? num2(it.aliqICMS) + '%' : '—')}${it.temIbsCbs ? par('IBS UF', num2(it.pIBSUF) + '%') + par('IBS Mun', num2(it.pIBSMun) + '%') + par('CBS', num2(it.pCBS) + '%') : ''}${it.temIS ? par('IS', num2(it.pIS) + '%') : ''}${it.gTribSN ? par('IBS Simples', num2(it.gTribSN.pIBSSN) + '%') + par('CBS Simples', num2(it.gTribSN.pCBSSN) + '%') : ''}</td>
-      <td colspan="3"><div class="trib-h">Valor dos tributos</div>${par('ICMS', num2(it.vICMS))}${par('IPI', num2(it.vIPI))}${it.temIbsCbs ? par('IBS UF', num2(it.vIBSUF)) + par('IBS Mun', num2(it.vIBSMun)) + par('CBS', num2(it.vCBS)) : ''}${it.temIS ? par('IS', num2(it.vIS)) : ''}${it.gTribSN ? par('IBS Simples', num2(it.gTribSN.vIBSSN)) + par('CBS Simples', num2(it.gTribSN.vCBSSN)) : ''}${it.vICMSPrevisto !== null ? `<span class="trib-l"><b>ICMS previsto p/ pagto antecipado ${num2(it.vICMSPrevisto)}</b></span>` : ''}</td>
+      <td colspan="3"><div class="trib-h">Bases de cálculo</div>${par('BC ICMS', num2(it.BC))}${it.BCST ? par('BC ICMS ST', num2(it.BCST)) : ''}${it.temIbsCbs ? par('BC IBS/CBS', num2(it.vBC)) : ''}${it.temIS && it.vBCIS !== null ? par('BC IS', num2(it.vBCIS)) : ''}${!it.temIbsCbs && !it.temIS ? '<span class="sem-rtc">Sem grupos da Reforma neste item.</span>' : ''}</td>
+      <td colspan="3"><div class="trib-h">Alíquotas</div>${par('ICMS', it.aliqICMS ? num2(it.aliqICMS) + '%' : '—')}${it.temIbsCbs ? par('IBS UF', num2(it.pIBSUF) + '%') + par('IBS Mun', num2(it.pIBSMun) + '%') + par('CBS', num2(it.pCBS) + '%') : ''}${it.temIS && it.pIS !== null ? par('IS', num2(it.pIS) + '%') : ''}${it.pISEspec !== null ? par('IS Ad Rem', num2(it.pISEspec) + ' /' + esc(it.uTribIS || 'un')) + par('Qtde trib. IS', fmtQtd(it.qTribIS) + (it.uTribIS ? ' ' + esc(it.uTribIS) : '')) : ''}${it.gTribSN ? par('IBS Simples', num2(it.gTribSN.pIBSSN) + '%') + par('CBS Simples', num2(it.gTribSN.pCBSSN) + '%') : ''}${monoAliq}</td>
+      <td colspan="3"><div class="trib-h">Valor dos tributos</div>${par('ICMS', num2(it.vICMS))}${par('IPI', num2(it.vIPI))}${it.temIbsCbs ? par('IBS UF', num2(it.vIBSUF)) + par('IBS Mun', num2(it.vIBSMun)) + par('CBS', num2(it.vCBS)) : ''}${it.temIS ? par('IS', num2(it.vIS)) : ''}${it.gTribSN ? par('IBS Simples', num2(it.gTribSN.vIBSSN)) + par('CBS Simples', num2(it.gTribSN.vCBSSN)) : ''}${monoVal}${it.vICMSPrevisto !== null ? `<span class="trib-l"><b>ICMS previsto p/ pagto antecipado ${num2(it.vICMSPrevisto)}</b></span>` : ''}</td>
     </tr>`;
   }).join('');
 
@@ -787,7 +842,7 @@ function renderDANFE(d) {
       <div class="d-cell" style="flex:1"><span class="d-lab">Desconto</span><div class="d-val">${numOuTraco(d.tot.vDesc)}</div></div>
       <div class="d-cell" style="flex:1"><span class="d-lab">Outras desp.</span><div class="d-val">${numOuTraco(d.tot.vOutro)}</div></div>
       <div class="d-cell" style="flex:1"><span class="d-lab">V. total trib. (Lei 12.741)</span><div class="d-val">${numOuTraco(d.tot.vTotTrib)}</div></div>
-      <div class="d-cell" style="flex:1"><span class="d-lab">V. total da nota</span><div class="d-val">${numOuTraco(d.tot.vNF)}</div></div>
+      <div class="d-cell" style="flex:1"><span class="d-lab">V. total da nota</span><div class="d-val">${numOuTraco(d.tot.vNFTot ?? d.tot.vNF)}</div></div>
     </div>
     ${(() => {
       // NT 2026.010 §4.4 + NT 2026.008: campos condicionais do ICMSTot. Só a célula
@@ -832,7 +887,7 @@ const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <det nItem="2"><prod><cProd>002</cProd><xProd>REFRIGERANTE LATA 350ML CX C/12 (IS)</xProd><NCM>22021000</NCM><CFOP>5102</CFOP><uCom>CX</uCom><qCom>10.0000</qCom><vUnCom>60.0000</vUnCom><vProd>600.00</vProd><vUnComLiq>60.0000</vUnComLiq><vProdLiq>600.00</vProdLiq></prod><imposto><ICMS><ICMS00><CST>00</CST><vBC>600.00</vBC><pICMS>18.00</pICMS><vICMS>108.00</vICMS></ICMS00></ICMS><IBSCBS><CST>000</CST><cClassTrib>000002</cClassTrib><gIBSCBS><vBC>600.00</vBC><gIBSUF><pIBSUF>0.10</pIBSUF><vIBSUF>0.60</vIBSUF></gIBSUF><gCBS><pCBS>0.90</pCBS><vCBS>5.40</vCBS></gCBS></gIBSCBS></IBSCBS><IS><CSTIS>10</CSTIS><vBCIS>600.00</vBCIS><pIS>5.00</pIS><vIS>30.00</vIS></IS></imposto></det>
 <total><ICMSTot><vBC>7600.00</vBC><vICMS>1368.00</vICMS><vProd>7600.00</vProd><vFrete>0.00</vFrete><vNF>7600.00</vNF><vTotTrib>1500.00</vTotTrib><vProdLiqTot>7600.00</vProdLiqTot></ICMSTot><ISTot><vIS>30.00</vIS></ISTot><IBSCBSTot><vBCIBSCBS>7600.00</vBCIBSCBS><gIBS><gIBSUF><vIBSUF>7.60</vIBSUF></gIBSUF><gIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>7.60</vIBS></gIBS><gCBS><vCBS>68.40</vCBS></gCBS></IBSCBSTot></total>
 <transp><modFrete>9</modFrete></transp>
-<infAdic><infCpl>AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL. NT 2026.010 v1.00 - demonstracao IBS/CBS/IS.</infCpl></infAdic>
+<infAdic><infCpl>AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL. NT 2026.010 v1.10 - demonstracao IBS/CBS/IS.</infCpl></infAdic>
 </infNFe>
 <infNFeSupl><qrCode>https://www.nfe.fazenda.gov.br/portal/consulta.aspx?chave=35261112345678000195550010000004561000004568</qrCode><urlChave>www.nfe.fazenda.gov.br/portal</urlChave></infNFeSupl>
 </NFe>
@@ -965,10 +1020,10 @@ $('#btnPrintAll').onclick = () => {
 };
 $('#btnCsv').onclick = () => {
   if (!docs.length) return;
-  const head = ['numero', 'serie', 'emissao', 'emitente', 'emit_doc', 'CRT', 'destinatario', 'dest_doc', 'vNF', 'vIBS', 'vCBS', 'vIS', 'tem_reforma', 'chave', 'protocolo'];
+  const head = ['numero', 'serie', 'emissao', 'emitente', 'emit_doc', 'CRT', 'destinatario', 'dest_doc', 'vNF', 'vIBS', 'vCBS', 'vIS', 'vNFTot', 'tem_reforma', 'chave', 'protocolo'];
   // Total ausente no XML vira célula vazia no CSV — nunca 0,00 inventado.
   const dec = v => (v === null || v === undefined) ? '' : v.toFixed(2);
-  const lines = [head.join(';')].concat(docs.map(d => [d.nNF, d.serie, fmtData(d.dhEmi), d.emit.nome, d.emit.doc, d.emit.CRT, d.dest.nome, d.dest.doc, dec(d.tot.vNF), dec(d.reforma.vIBS), dec(d.reforma.vCBS), dec(d.reforma.vIS), d.reforma.temNoXML ? 'SIM' : 'NAO', d.chave, d.prot ? d.prot.nProt : 'SEM'].map(csvCelda).join(';')));
+  const lines = [head.join(';')].concat(docs.map(d => [d.nNF, d.serie, fmtData(d.dhEmi), d.emit.nome, d.emit.doc, d.emit.CRT, d.dest.nome, d.dest.doc, dec(d.tot.vNF), dec(d.reforma.vIBS), dec(d.reforma.vCBS), dec(d.reforma.vIS), dec(d.tot.vNFTot), d.reforma.temNoXML ? 'SIM' : 'NAO', d.chave, d.prot ? d.prot.nProt : 'SEM'].map(csvCelda).join(';')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'conferencia-danfe-reforma.csv'; a.click();
 };

@@ -1,4 +1,4 @@
-# DANFE Reforma Tributária — NT 2026.010 v1.00
+# DANFE Reforma Tributária — NT 2026.010 v1.10
 
 Gerador local (sem servidor) de DANFE no **layout da Reforma Tributária**, com IBS, CBS, IS e CRT.
 
@@ -18,7 +18,8 @@ Teste rápido: use `sample-nfe-reforma.xml` (homologação, com IBS/CBS/IS).
 ## Base legal
 - DANFE: Ajuste SINIEF 07/05 + MOC NF-e v7 Anexo III.
 - Reforma: EC 132/2023, LC 214/2025.
-- **NT 2026.010 v1.00** — DANFE da Reforma: 8 campos de total (vIBSUF, vIBSMun, vCBS, vIS, vIBSMono, vCBSMono, vIBSMonoReten, vCBSMonoReten), tipo de regime de apuração do IBS/CBS, BASES/ALÍQUOTAS/VALOR DOS TRIBUTOS por item, QR Code. **Produção: 01/12/2026.**
+- **NT 2026.010 v1.10** — DANFE da Reforma: 8 campos de total (vIBSUF, vIBSMun, vCBS, vIS, vIBSMono, vCBSMono, vIBSMonoReten, vCBSMonoReten), tipo de regime de apuração do IBS/CBS, BASES/ALÍQUOTAS/VALOR DOS TRIBUTOS por item, QR Code. **Produção: 01/12/2026.**
+- **NT 2026.010 v1.10** (07/12/2026; produção até 01/2027) — §§4.8–4.13: **preço comercial anunciado** (gôndola) com IBS/CBS/IS nas colunas do item, conciliação do **VALOR TOTAL DA NOTA com `vNFTot` (W60)** quando informado (§4.11) e nota explicativa via `infAdFisco` (§4.13). O gerador concilia o total com `vNFTot`; os itens seguem os valores do XML (o preço anunciado não consta como campo no leiaute atual) e a nota de `infAdFisco` é reproduzida em “Reservado ao fisco”.
 - **NT 2025.002 v1.52** — leiaute dos grupos de IBS/CBS/IS (`IBSCBS`, `IBSCBSTot`, `ISTot`). **Produção: 03/11/2026.**
 - **NT 2026.004 v1.01** — CNPJ e chave de acesso alfanuméricos. **Em produção desde 01/07/2026.**
 - **NT 2026.005 v1.00** — Simples Nacional no IBS/CBS: `tpRegimeIBSCBS` (C21a) no emitente, `cAtivSN` (I17d) no item e `gTribSN` (UB115a) no item e nos totais (`total/IBSCBSTot/gTribSN`). RVs conferidas: W59h-10/20, W59i-10, W59j-10. MEI (CRT 4) não informa o grupo IBSCBS. **Homologação até 26/10/2026; produção: 16/11/2026.**
@@ -41,6 +42,9 @@ Vigência: o IBS/CBS tem valor jurídico desde **01/01/2026** e o preenchimento 
 - **`ICMSPrevistoPagtoAntecip`** (NT 2026.008) é lido no grupo `ICMS` do item (N01), não em `ICMSTot`: NB01-10 veda em NFC-e, NB01-20 exige `tpNFDebito=06` ou `tpOperGov=4` e NB01-30 avisa a ausência a partir de 01/02/2027.
 - **Emitente sem IE** (NT 2026.007) é identificado como contribuinte exclusivo do IBS/CBS; o ICMS do item é vedado, exceto em devolução (`finNFe=4`) ou retorno por recusa total (`finNFe=5` com `tpNFCredito=03`), e o grupo IBS/CBS é obrigatório em cada item.
 - **Simples Nacional** (NT 2026.005): `tpRegimeIBSCBS` é impresso com descrição, `cAtivSN` aparece junto ao item e o MEI (CRT 4) é avisado quando informa o grupo IBSCBS.
+- **`vNFTot`** (NT 2026.010 v1.10, §4.11): quando informado, é o **valor total da nota** impresso (preço final cobrado), no lugar do `vNF`; sem ele, vale o `vNF` do XML. Também entra como coluna própria no CSV de conferência.
+- **IS Ad Rem** (NT 2026.010, §4.5): `pISEspec`/`uTrib`/`qTrib` (campos planos do grupo `IS`) são impressos como alíquota específica por unidade — **sem símbolo %** — ao lado do Ad Valorem (`vBCIS`/`pIS`) quando ambos coexistem; sem `vBCIS`/`pIS` no XML, nenhuma base/alíquota percentual é inventada.
+- **Monofásico do item** (NT 2026.010, §4.4): o grupo `gIBSCBSMono` (ad valorem/ad rem, padrão/retenção/diferença e totais `vTot*MonoItem`) aparece nos quadros do item; alíquotas ad rem saem sem `%`.
 - CNPJ/CPF e chave aceitam o formato numérico e o alfanumérico (NT 2026.004); o DV é módulo 11 sobre caracteres, com letras valendo `ASCII − 48`.
 - Grupos que a nota não traz não viram seção no DANFE: sem `gPgtoVinc` não há seção de split payment, sem `infPAA` não há linha de PAA. `tpEmis` diferente de 1 sempre ganha faixa de contingência.
 - **Limite conhecido do `cClassTrib`**: só a *forma* é validada (6 dígitos e prefixo igual ao CST). A tabela oficial de códigos é publicada no portal do DF-e (`dfe-portal.svrs.rs.gov.br`) e em JSON via CFF, não no PDF do IT 2025.002 — confirmar a existência do código exigiria baixar essa tabela, e o gerador é offline.
@@ -50,7 +54,7 @@ Vigência: o IBS/CBS tem valor jurídico desde **01/01/2026** e o preenchimento 
 ```
 node --test test/
 ```
-109 testes, sem dependências. Cobrem o leiaute real (`IBSCBS`/`IBSCBSTot`/`ISTot`), CNPJ alfanumérico, ausência de inferência, QR Code, `tpImp=6`, campos condicionais, o CSS de impressão, o grupo YC do split payment, o `infPAA`/PAA, a forma do `cClassTrib`/`cClassTribIS`, as modalidades de contingência do MOC 7 Anexo III, o Simples Nacional (`tpRegimeIBSCBS`/`cAtivSN`/`gTribSN`), a emissão sem IE (N01-10, UB12-11, C17-43, C18-50) e o valor líquido/ICMS previsto (I11c-20, W01a, NB01).
+114 testes, sem dependências. Cobrem o leiaute real (`IBSCBS`/`IBSCBSTot`/`ISTot`), CNPJ alfanumérico, ausência de inferência, QR Code, `tpImp=6`, campos condicionais, o CSS de impressão, o grupo YC do split payment, o `infPAA`/PAA, a forma do `cClassTrib`/`cClassTribIS`, as modalidades de contingência do MOC 7 Anexo III, o Simples Nacional (`tpRegimeIBSCBS`/`cAtivSN`/`gTribSN`), a emissão sem IE (N01-10, UB12-11, C17-43, C18-50), o valor líquido/ICMS previsto (I11c-20, W01a, NB01) e a v1.10 (`vNFTot`, IS Ad Rem e monofásico do item).
 
 ## Terceiros
 - `vendor/jsbarcode.min.js` — código de barras CODE-128.

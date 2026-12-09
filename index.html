@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DANFE Reforma Tributária NT 2026.010 — Gerador local XML → DANFE</title>
-<meta name="description" content="Gere o DANFE no layout da Reforma Tributária (NT 2026.010 v1.00 sobre o leiaute da NT 2025.002 v1.52): bloco Total IBS/CBS/IS, cClassTrib, alíquotas e valores por item, CRT do emitente e QR Code. Inclui Simples Nacional (NT 2026.005), emitente exclusivo do IBS/CBS sem IE (NT 2026.007), valor líquido e ICMS previsto no pagamento antecipado (NT 2026.008) e CNPJ alfanumérico (NT 2026.004). 100% local, pronto para GitHub Pages.">
+<meta name="description" content="Gere o DANFE no layout da Reforma Tributária (NT 2026.010 v1.10 sobre o leiaute da NT 2025.002 v1.52): bloco Total IBS/CBS/IS, cClassTrib, alíquotas e valores por item, CRT do emitente e QR Code. Inclui Simples Nacional (NT 2026.005), emitente exclusivo do IBS/CBS sem IE (NT 2026.007), valor líquido e ICMS previsto no pagamento antecipado (NT 2026.008) e CNPJ alfanumérico (NT 2026.004). 100% local, pronto para GitHub Pages.">
 <meta name="theme-color" content="#0b1f3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="styles.css?v=20261111-01">
+<link rel="stylesheet" href="styles.css?v=20261209-01">
 <script src="vendor/jsbarcode.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 </head>
@@ -52,7 +52,7 @@
         <button class="btn-corp big" id="btnPickTop">Selecionar XML autorizado</button>
         <button class="btn-ghostl" id="btnSampleTop">Baixar XML de exemplo (com IBS/CBS/IS)</button>
       </div>
-      <div class="vigencia">📍 <strong>Vigência:</strong> o IBS/CBS tem <strong>valor jurídico desde 01/01/2026</strong> e o preenchimento dos grupos da Reforma é <strong>obrigatório em produção desde 03/08/2026</strong> (CRT 3 – Regime Normal). O novo <strong>DANFE</strong> da NT 2026.010 entra em produção em <strong>01/12/2026</strong>. XML de documento anterior a essas datas continua legível: o bloco apenas indica “sem grupos da Reforma”.</div>
+      <div class="vigencia">📍 <strong>Vigência:</strong> o IBS/CBS tem <strong>valor jurídico desde 01/01/2026</strong> e o preenchimento dos grupos da Reforma é <strong>obrigatório em produção desde 03/08/2026</strong> (CRT 3 – Regime Normal). O novo <strong>DANFE</strong> da NT 2026.010 entra em produção em <strong>01/12/2026</strong>. XML de documento anterior a essas datas continua legível: o bloco apenas indica “sem grupos da Reforma”. A <b>v1.10</b> (produção até 01/2027) trata do <b>preço comercial anunciado</b>: quando o XML informa <code>vNFTot</code>, o valor total da nota impresso concilia com ele (§4.11).</div>
     </div>
     <div class="hero-card">
       <div class="hero-card-head">Checklist NT 2026.010</div>
@@ -61,6 +61,7 @@
         <li><b>✔</b> Itens com <b>cClassTrib + CST + BC + alíquota + valor</b> (IBS, CBS e IS)</li>
         <li><b>✔</b> <b>CRT do emitente</b> ao lado do CNPJ/IE</li>
         <li><b>✔</b> Chave 44 (alfanumérica, NT 2026.004) + <b>barcode CODE-128</b> + <b>QR Code</b></li>
+        <li><b>✔</b> <b>v1.10:</b> total da nota conciliado com <code>vNFTot</code> quando informado (§4.11)</li>
         <li><b>✔</b> <b>Simples Nacional</b>: <code>tpRegimeIBSCBS</code>, <code>cAtivSN</code> e <code>gTribSN</code> (NT 2026.005)</li>
         <li><b>✔</b> <b>Contribuinte exclusivo do IBS/CBS</b> sem IE (NT 2026.007)</li>
         <li><b>✔</b> <b>Valor líquido</b> do produto e <b>ICMS previsto</b> no pagamento antecipado (NT 2026.008)</li>
@@ -110,7 +111,7 @@
   </section>
 
   <section class="panel" id="layout">
-    <h2>O que mudou no DANFE (NT 2026.010 v1.00 + NTs de outubro/2026)</h2>
+    <h2>O que mudou no DANFE (NT 2026.010 v1.10 + NTs de outubro/2026)</h2>
     <p class="lead">Leiaute que demonstra IBS, CBS e Imposto Seletivo no DANFE da NF-e modelo 55, sobre os grupos de IBS/CBS/IS da NT 2025.002 v1.52, com as regras das NTs 2026.004 v1.01, 2026.005 v1.00, 2026.007 v1.11 e 2026.008 v1.01.</p>
     <div class="grid3">
       <div class="feat"><h3>🧾 Novo bloco de totais</h3><p><b>Total do IBS / CBS / IS</b> em quadro próprio após o cálculo do ICMS, com os <b>8 campos</b> do modelo: vIBSUF, vIBSMun, vCBS, vIS e os quatro monofásicos (IBS/CBS mono e mono por retenção). Lidos de <code>IBSCBSTot</code> e <code>ISTot</code>; o que o XML não declara fica em branco.</p></div>
@@ -126,7 +127,7 @@
     <h2>Base legal</h2>
     <div class="grid2">
       <div class="feat"><h3>DANFE — Ajuste SINIEF 07/05 + MOC NF-e v7 Anexo III</h3><p>Documento auxiliar: chave de acesso (44 caracteres, alfanumérica desde a NT 2026.004) + barcode CODE-128, protocolo de autorização, ambiente, contingência, emitente/destinatário, fatura, ICMS, transporte, itens, ISSQN e dados adicionais. Fonte mínima 6pt, A4 retrato.</p></div>
-      <div class="feat"><h3>Reforma — EC 132/2023 · LC 214/2025 · NT 2026.010 v1.00</h3><p>A NT 2026.010 define como <b>IBS, CBS e IS</b> são demonstrados no DANFE, com implantação em produção em <b>01/12/2026</b>. O <b>leiaute</b> dos grupos é o da <b>NT 2025.002 v1.52</b> (produção em 03/11/2026). O IBS/CBS tem valor jurídico desde <b>01/01/2026</b> e preenchimento obrigatório em produção desde <b>03/08/2026</b>.</p></div>
+      <div class="feat"><h3>Reforma — EC 132/2023 · LC 214/2025 · NT 2026.010 v1.10</h3><p>A NT 2026.010 define como <b>IBS, CBS e IS</b> são demonstrados no DANFE, com implantação em produção em <b>01/12/2026</b>. O <b>leiaute</b> dos grupos é o da <b>NT 2025.002 v1.52</b> (produção em 03/11/2026). O IBS/CBS tem valor jurídico desde <b>01/01/2026</b> e preenchimento obrigatório em produção desde <b>03/08/2026</b>. A <b>v1.10</b> (07/12/2026) acrescenta os §§4.8–4.13 do <b>preço comercial anunciado</b> (gôndola) com IBS/CBS/IS, a conciliação do total com <code>vNFTot</code> (§4.11) e a regra transitória de divergência: o gerador concilia o total quando <code>vNFTot</code> é informado, mantém os itens nos valores do XML e reproduz a nota explicativa de <code>infAdFisco</code> quando declarada (§4.13).</p></div>
       <div class="feat"><h3>NT 2026.006 v1.00 — split payment</h3><p>O grupo <b>YC</b> (<code>gPgtoVinc</code>/<code>gPgto</code>) vincula a nota à transação de pagamento: <code>nPag</code> e <code>idTransacao</code> são <b>atributos</b>; meio de pagamento, CNPJ do recebedor e CNPJ-base do PSP são elementos. O DANFE imprime a vinculação quando ela existe e valida <code>idTransacao</code> duplicado (YC04-20), meio fora de 2 dígitos (YC05-10) e o DV do CNPJ do recebedor (YC06-10).</p></div>
       <div class="feat"><h3>NT 2026.001 v1.02b — PAA</h3><p>Emissão por <b>Provedor de Assinatura e Autorização</b>: <code>procEmi=4</code>, série <b>970-989</b> e grupo <code>infPAA</code> com <code>CNPJPAA</code> e <code>PAASignature</code>. O DANFE identifica a nota como emitida por PAA; as RVs 450, 667, 668, 670, 867 e 893 são conferidas no XML e o número da RV aparece no alerta.</p></div>
       <div class="feat"><h3>IT 2025.002 v1.70 — classificação tributária</h3><p>O <b>cClassTrib</b> tem <b>6 dígitos</b> e os <b>três primeiros são o CST</b> de IBS/CBS. O gerador confere essa forma — e a presença do campo no grupo <code>IBSCBS</code> (UB14) — e imprime também o <code>cClassTribIS</code> do Imposto Seletivo (UB03). A <b>existência</b> do código na tabela vigente não é conferida: a tabela é publicada em portal e em JSON, fora do PDF do IT.</p></div>
@@ -150,13 +151,14 @@
     <details><summary>O gerador confere se o <code>cClassTrib</code> existe na tabela?</summary><p>Não. O que o IT 2025.002 v1.70 traz em texto é a <b>forma</b>: 6 dígitos, com os três primeiros iguais ao CST de IBS/CBS — é isso que o gerador valida, além da obrigatoriedade do campo. A tabela oficial de códigos é publicada no portal do DF-e e em JSON; conferir a existência exigiria baixar essa tabela, o que o gerador, 100% local, não faz.</p></details>
     <details><summary>Posso imprimir nota em contingência?</summary><p>Pode, mas o DANFE sai com a faixa da modalidade, o texto exigido pelo MOC 7 Anexo III, o motivo (<code>xJust</code>) e o início (<code>dhCont</code>). FS-IA e FS-DA só valem em formulário de segurança próprio; EPEC precisa ser transmitida à SEFAZ quando a falha cessar. <code>tpEmis=9</code> é da NFC-e e não é aceito no modelo 55.</p></details>
     <details><summary>Como salvo em PDF?</summary><p>Com o DANFE na tela, clique em <b>Imprimir / Salvar PDF</b> e escolha “Salvar como PDF”. A impressão sai em A4, só o DANFE.</p></details>
+    <details><summary>O que muda na NT 2026.010 v1.10 (preço comercial/gôndola)?</summary><p>A v1.10 manda as colunas de valor do item mostrarem o <b>preço comercial anunciado</b> ao adquirente, já com IBS/CBS/IS — no varejo, o preço de gôndola —, podendo divergir de <code>vUnCom</code>/<code>vProd</code> pela composição comercial dos tributos (regra transitória dos §§4.8–4.13, implantação até 01/2027). Como esse preço <b>não consta como campo no XML atual</b>, este gerador faz a conciliação que o XML permite: quando <code>vNFTot</code> (W60) é informado, o <b>valor total da nota impresso é o <code>vNFTot</code></b> (§4.11); os itens seguem os valores declarados e a nota explicativa vai em “Reservado ao fisco” quando o emissor a informa em <code>infAdFisco</code> (§4.13).</p></details>
   </section>
 
   <footer class="footer">
     <div class="corp-inner footer-grid">
       <div>
         <strong class="ft">DANFE · Reforma Tributária</strong>
-        <p>Gerador local e open-source, conforme Ajuste SINIEF 07/05, MOC NF-e v7 (Anexo III) e NTs 2026.010 v1.00, 2026.008 v1.01, 2026.007 v1.11, 2026.006 v1.00, 2026.005 v1.00, 2026.004 v1.01, 2026.001 v1.02b e IT 2025.002 v1.70. O DANFE é auxiliar e sem valor fiscal isolado — a validade jurídica é do XML autorizado.</p>
+        <p>Gerador local e open-source, conforme Ajuste SINIEF 07/05, MOC NF-e v7 (Anexo III) e NTs 2026.010 v1.10, 2026.008 v1.01, 2026.007 v1.11, 2026.006 v1.00, 2026.005 v1.00, 2026.004 v1.01, 2026.001 v1.02b e IT 2025.002 v1.70. O DANFE é auxiliar e sem valor fiscal isolado — a validade jurídica é do XML autorizado.</p>
       </div>
       <div>
         <strong class="ft">Contato</strong>
@@ -176,6 +178,6 @@
   </footer>
 </main>
 
-<script src="app.js?v=20261111-01"></script>
+<script src="app.js?v=20261209-01"></script>
 </body>
 </html>
