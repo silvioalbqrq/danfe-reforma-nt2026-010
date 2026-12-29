@@ -20,7 +20,7 @@ Teste rápido: use `sample-nfe-reforma.xml` (homologação, com IBS/CBS/IS).
 - Reforma: EC 132/2023, LC 214/2025.
 - **NT 2026.010 v1.10** — DANFE da Reforma: 8 campos de total (vIBSUF, vIBSMun, vCBS, vIS, vIBSMono, vCBSMono, vIBSMonoReten, vCBSMonoReten), tipo de regime de apuração do IBS/CBS, BASES/ALÍQUOTAS/VALOR DOS TRIBUTOS por item, QR Code. **Produção: 01/12/2026.**
 - **NT 2026.010 v1.10** (07/12/2026; produção até 01/2027) — §§4.8–4.13: **preço comercial anunciado** (gôndola) com IBS/CBS/IS nas colunas do item, conciliação do **VALOR TOTAL DA NOTA com `vNFTot` (W60)** quando informado (§4.11) e nota explicativa via `infAdFisco` (§4.13). O gerador concilia o total com `vNFTot`; os itens seguem os valores do XML (o preço anunciado não consta como campo no leiaute atual) e a nota de `infAdFisco` é reproduzida em “Reservado ao fisco”.
-- **NT 2025.002 v1.52** — leiaute dos grupos de IBS/CBS/IS (`IBSCBS`, `IBSCBSTot`, `ISTot`). **Produção: 03/11/2026.**
+- **NT 2025.002 v1.62** — leiaute dos grupos de IBS/CBS/IS (`IBSCBS`, `IBSCBSTot`, `ISTot`). Versão de 23/12/2026, com ajustes ao marco de 01/03/2027 (atualizado em 29/12/2026).
 - **NT 2026.004 v1.01** — CNPJ e chave de acesso alfanuméricos. **Em produção desde 01/07/2026.**
 - **NT 2026.005 v1.00** — Simples Nacional no IBS/CBS: `tpRegimeIBSCBS` (C21a) no emitente, `cAtivSN` (I17d) no item e `gTribSN` (UB115a) no item e nos totais (`total/IBSCBSTot/gTribSN`). RVs conferidas: W59h-10/20, W59i-10, W59j-10. MEI (CRT 4) não informa o grupo IBSCBS. **Homologação até 26/10/2026; produção: 16/11/2026.**
 - **NT 2026.008 v1.01** — `vUnComLiq`, `vProdLiq`, `vProdLiqTot` e `ICMSPrevistoPagtoAntecip` (grupo NB01 do ICMS do item). RVs conferidas: I11c-20, W01a-10/20 e NB01-10/20/30. **Homologação até 26/10/2026; produção: 16/11/2026.**
@@ -28,10 +28,10 @@ Teste rápido: use `sample-nfe-reforma.xml` (homologação, com IBS/CBS/IS).
 - **NT 2026.002 v1.11** — DANFE Simplificado Tipo 2 (`tpImp=6`). Regras até 14/12/2026.
 - **NT 2026.006 v1.00** — vinculação com a transação de pagamento (**split payment**), grupo YC: `gPgtoVinc`/`gPgto`, com `nPag` e `idTransacao` como **atributos**. O DANFE imprime a seção de pagamento vinculado; RVs conferidas: YC04-20 (`idTransacao` duplicado), YC05-10 (meio de pagamento fora de 2 dígitos), YC06-10 (CNPJ do recebedor).
 - **NT 2026.001 v1.02b** — **PAA** (Provedor de Assinatura e Autorização): `procEmi=4`, série 970-989, grupo `infPAA` com `CNPJPAA` e `PAASignature`. RVs conferidas no XML: 450, 667, 668, 670, 867, 893 — o DANFE cita o número da RV no alerta. A exceção de produtor rural do RV 668 não é verificável no XML e por isso não é avaliada.
-- **IT 2025.002 v1.70** — tabelas de classificação do IBS/CBS e do IS: `cClassTrib` com **6 dígitos**, cujos **três primeiros são o CST**; `cClassTribIS` (UB03) do Imposto Seletivo, também impresso no item.
+- **IT 2025.002 v1.80** — tabelas de classificação do IBS/CBS e do IS: `cClassTrib` com **6 dígitos**, cujos **três primeiros são o CST**; `cClassTribIS` (UB03) do Imposto Seletivo, também impresso no item.
 - **MOC NF-e v7 Anexo III** — **contingência** por `tpEmis`, com o texto exigido em cada modalidade (FS-IA, EPEC, FS-DA, SVC-AN, SVC-RS) e impressão de `xJust`/`dhCont`. `tpEmis=3` (SCAN, desativado) e `tpEmis=9` (contingência offline da NFC-e) são recusados no modelo 55.
 
-Vigência: o IBS/CBS tem valor jurídico desde **01/01/2026** e o preenchimento dos grupos é obrigatório em produção desde **03/08/2026** (CRT 3). Documento anterior a essas datas continua legível e é sinalizado como “sem grupos de IBS/CBS/IS”.
+Vigência: o IBS/CBS tem valor jurídico desde **01/01/2026** e o preenchimento dos grupos é obrigatório em produção desde **03/08/2026** (CRT 3). Documento anterior a essas datas continua legível e é sinalizado como “sem grupos de IBS/CBS/IS”. Atualizado em 29/12/2026: a cobrança de CBS/IBS começa só em **01/03/2027**, com os tributos atuais até 28/02/2027; no Simples puro, sem destaque obrigatório de CBS/IBS até 28/02/2027. Referências atualizadas para a NT 2025.002 v1.62 e o IT 2025.002 v1.80.
 
 ## Regras de leitura
 - O parser usa **apenas os nomes canônicos do leiaute** — não há tag inventada.

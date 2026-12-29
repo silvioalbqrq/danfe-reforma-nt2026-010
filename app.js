@@ -1,4 +1,4 @@
-/* DANFE Reforma — NT 2026.010 v1.10 (DANFE) sobre o leiaute da NT 2025.002 v1.52
+/* DANFE Reforma — NT 2026.010 v1.10 (DANFE) sobre o leiaute da NT 2025.002 v1.62
    Grupos lidos pelos nomes canônicos do leiaute (nada de tag inventada):
    - item: <IBSCBS><CST><cClassTrib><gIBSCBS>, com gIBSUF/gIBSMun/gCBS e <IS>
    - totais: <total><ISTot><vIS> e <total><IBSCBSTot>, com gIBS/gIBSUF, gIBSMun, gCBS, gMono
@@ -295,7 +295,7 @@ function parseNFe(xml, name) {
     };
   });
   // --- Totais da Reforma: o XML declara, os itens conferem ---
-  // Leiaute NT 2025.002 v1.52: <total><ISTot><vIS> e <total><IBSCBSTot>, com
+  // Leiaute NT 2025.002 v1.62: <total><ISTot><vIS> e <total><IBSCBSTot>, com
   // gIBS/gIBSUF, gIBSMun, gCBS e gMono. O gerador procurava um grupo "W03" (que não
   // existe no leiaute) e buscava vCBS dentro de gIBS — por isso CBS e IS nunca eram
   // lidos do XML e o DANFE imprimia a soma dos itens como se fosse total declarado.
@@ -395,7 +395,7 @@ function parseNFe(xml, name) {
   });
   for (const p of problemasChave) alertas.push({ nivel: 'erro', campo: 'chave', texto: p });
 
-  // --- IT 2025.002 v1.70: forma do cClassTrib / cClassTribIS ---
+  // --- IT 2025.002 v1.80: forma do cClassTrib / cClassTribIS ---
   // O Informe Técnico só publica a tabela online; o que ele fixa em texto é a forma:
   // 6 dígitos, e os três primeiros idênticos ao CST de IBS/CBS. A existência do código
   // na tabela vigente não é conferida aqui (a tabela é publicada em portal/JSON).
@@ -405,13 +405,13 @@ function parseNFe(xml, name) {
       if (!cc) {
         alertas.push({ nivel: 'erro', campo: 'cClassTrib', texto: `Item ${it.nItem}: o grupo IBSCBS está preenchido sem cClassTrib — no leiaute o campo é obrigatório (UB14, NT 2025.002).` });
       } else if (!/^\d{6}$/.test(cc)) {
-        alertas.push({ nivel: 'erro', campo: 'cClassTrib', texto: `Item ${it.nItem}: cClassTrib "${cc}" não tem 6 dígitos numéricos, como exige o IT 2025.002 v1.70.` });
+        alertas.push({ nivel: 'erro', campo: 'cClassTrib', texto: `Item ${it.nItem}: cClassTrib "${cc}" não tem 6 dígitos numéricos, como exige o IT 2025.002 v1.80.` });
       } else if (/^\d{3}$/.test(it.cst) && cc.slice(0, 3) !== it.cst) {
-        alertas.push({ nivel: 'erro', campo: 'cClassTrib', texto: `Item ${it.nItem}: os três primeiros dígitos do cClassTrib (${cc.slice(0, 3)}) têm de ser iguais ao CST de IBS/CBS (${it.cst}) — IT 2025.002 v1.70.` });
+        alertas.push({ nivel: 'erro', campo: 'cClassTrib', texto: `Item ${it.nItem}: os três primeiros dígitos do cClassTrib (${cc.slice(0, 3)}) têm de ser iguais ao CST de IBS/CBS (${it.cst}) — IT 2025.002 v1.80.` });
       }
     }
     if (it.temIS && it.cClassTribIS && !/^\d{6}$/.test(it.cClassTribIS)) {
-      alertas.push({ nivel: 'erro', campo: 'cClassTribIS', texto: `Item ${it.nItem}: cClassTribIS "${it.cClassTribIS}" não tem 6 dígitos numéricos (UB03, IT 2025.002 v1.70).` });
+      alertas.push({ nivel: 'erro', campo: 'cClassTribIS', texto: `Item ${it.nItem}: cClassTribIS "${it.cClassTribIS}" não tem 6 dígitos numéricos (UB03, IT 2025.002 v1.80).` });
     }
   }
 
@@ -874,7 +874,7 @@ function renderDANFE(d) {
 }
 
 /* --- XML de exemplo distribuído com o site ---
-   Leiaute da NT 2025.002 v1.52: itens em <IBSCBS>/<gIBSCBS> e totais em
+   Leiaute da NT 2025.002 v1.62: itens em <IBSCBS>/<gIBSCBS> e totais em
    <IBSCBSTot> (com gIBS/gCBS) e <ISTot>. O exemplo anterior usava <UB> e <W03>,
    que não existem no leiaute — quem estudasse por ele aprendia a tag errada. */
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
